@@ -1,3 +1,6 @@
+# NOTA MANU
+- No se porque no se estan mostrando las fotos en el .MD, las deje en /capturas
+
 # Notas de trabajo · Andén
 
 Registro de lo que se fue haciendo. La nota de entrega (hasta 8 líneas) está al final.
@@ -43,6 +46,16 @@ Registro de lo que se fue haciendo. La nota de entrega (hasta 8 líneas) está a
 | 5 | Servidor detenido | Actualizar | En rojo: "Sin conexión con la flota. Se muestra la copia local." |
 | 6 | Ronda `a` | Rotar | Mismo estado, sin recargar |
 
+**Capturas:**
+
+Ronda `invalida` → Actualizar: se rechaza con el motivo y se conserva la ronda A:
+
+![Ronda inválida rechazada](capturas/1-1_ronda_invalida_rechazada.png)
+
+Forzar la detención y reabrir: la copia local sigue siendo la ronda A:
+
+![Reinicio conserva la copia válida](capturas/1-2_reinicio_conserva_copia.png)
+
 **Visto en las pruebas 4 y 5:** la ficha de G1-02 quedaba abierta aunque la unidad ya no estaba en la ronda. Se resuelve en el paso 2.
 
 ## 2. Seguir una unidad entre rondas (pedido 2)
@@ -71,6 +84,16 @@ Registro de lo que se fue haciendo. La nota de entrega (hasta 8 líneas) está a
 | 3 | Ficha G1-02 abierta | Pasar a la ronda `vacia` y Actualizar | La ficha se cierra, Unidades (0) |
 | 4 | Después de la 3 | Volver a la ronda `a` y Actualizar | G1-02 vuelve a la lista, pero la ficha queda cerrada |
 | 5 | Ronda `b`, ficha abierta | Pasar a la ronda `invalida` y Actualizar | Aviso de rechazo; la lista y la ficha (Ascensor 22 %) no cambian |
+
+**Capturas:**
+
+G1-02 abierta en la ronda A → ronda `b`: la ficha muestra Ascensor 22 %:
+
+![Ronda B, Ascensor 22 %](capturas/2-1_ronda_b_ascensor_22.png)
+
+Ronda `vacia`: G1-02 desaparece y su ficha se cierra:
+
+![Unidad desaparece, ficha cerrada](capturas/2-2_unidad_desaparece_ficha_cerrada.png)
 
 ## 3. Priorizar visitas: filtro «Solo batería baja» (pedido 1)
 
@@ -101,6 +124,16 @@ Registro de lo que se fue haciendo. La nota de entrega (hasta 8 líneas) está a
 | 3 | Ficha G1-02 (76 %) abierta | Activar el filtro | G1-02 sale de la lista, pero la ficha sigue abierta |
 | 4 | Servidor detenido, filtro activo | Actualizar y después desactivar el filtro | "Sin conexión…" y Unidades (3) con las tres unidades |
 
+**Capturas:**
+
+Filtro activo: solo GO2-07 (29 %); la ficha de G1-02 (76 %) sigue abierta:
+
+![Filtro activo](capturas/3-1_filtro_activo.png)
+
+Sin red: al desactivar el filtro vuelven todas las unidades:
+
+![Sin red, filtro desactivado](capturas/3-2_sin_red_desactivar_filtro.png)
+
 ## 4. Recordar la inspección (pedido 3)
 
 **Decisión:**
@@ -128,3 +161,13 @@ Registro de lo que se fue haciendo. La nota de entrega (hasta 8 líneas) está a
 | 4 | G1-02 revisada | Pasar a la ronda `b` y Actualizar | Ascensor 22 %, sigue "✓ Revisada" |
 | 5 | Servidor detenido | Forzar la detención, reabrir y abrir G1-02 | "Copia local", "✓ Revisada" |
 | 6 | Ficha AMR-03 sin marcar | Dos toques rápidos en "Marcar como revisada" | "✓ Revisada"; en la base hay una sola fila de AMR-03 (`SELECT id, COUNT(*) FROM inspections GROUP BY id` → `AMR-03|1`, `G1-02|1`) |
+
+**Capturas:**
+
+Marcar G1-02 como revisada:
+
+![Marcada como revisada](capturas/4-1_marcar_revisada.png)
+
+Tras actualizar a la ronda `b` y reabrir sin red: sigue revisada:
+
+![Reinicio sin red, sigue revisada](capturas/4-2_reinicio_sin_red_sigue_revisada.png)
