@@ -5,12 +5,20 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import ar.edu.anden.domain.LOW_BATTERY_LIMIT
 import ar.edu.anden.domain.Robot
 
 @Composable
-fun Board(state: PanelState, refresh: () -> Unit, inspect: (Robot) -> Unit) {
+fun Board(
+    state: PanelState,
+    refresh: () -> Unit,
+    inspect: (Robot) -> Unit,
+    onlyLowBattery: (Boolean) -> Unit,
+    markInspected: (String) -> Unit,
+) {
     MaterialTheme {
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -28,12 +36,28 @@ fun Board(state: PanelState, refresh: () -> Unit, inspect: (Robot) -> Unit) {
                         Column(Modifier.padding(12.dp)) {
                             Text("Ficha · ${robot.id}", style = MaterialTheme.typography.titleLarge)
                             Text("${robot.sector} · Batería ${robot.battery}%")
+                            Spacer(Modifier.height(8.dp))
+                            if (state.detailInspected) {
+                                Text("✓ Revisada", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
+                            } else {
+                                Button(onClick = { markInspected(robot.id) }) { Text("Marcar como revisada") }
+                            }
                         }
                     }
                 }
             }
-            item { Text("Unidades (${state.rows.size})", style = MaterialTheme.typography.titleMedium) }
-            items(state.rows, key = { it.id }) { robot ->
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Switch(checked = state.onlyLowBattery, onCheckedChange = onlyLowBattery)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Solo batería baja (< $LOW_BATTERY_LIMIT %)")
+                }
+            }
+            item { Text("Unidades (${state.visibleRows.size})", style = MaterialTheme.typography.titleMedium) }
+            if (state.onlyLowBattery && state.visibleRows.isEmpty()) {
+                item { Text("Ninguna unidad con batería baja.") }
+            }
+            items(state.visibleRows, key = { it.id }) { robot ->
                 OutlinedButton(onClick = { inspect(robot) }, modifier = Modifier.fillMaxWidth()) {
                     Text("${robot.id} · ${robot.sector} · ${robot.battery}%")
                 }

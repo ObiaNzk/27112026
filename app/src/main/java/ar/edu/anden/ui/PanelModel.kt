@@ -20,9 +20,13 @@ data class PanelState(
     val rows: List<Robot> = emptyList(),
     val selectedId: String? = null,
     val busy: Boolean = false,
-    val notice: Notice = Notice()
+    val notice: Notice = Notice(),
+    val onlyLowBattery: Boolean = false,
+    val inspectedIds: Set<String> = emptySet()
 ) {
     val detail: Robot? get() = rows.firstOrNull { it.id == selectedId }
+    val detailInspected: Boolean get() = selectedId != null && selectedId in inspectedIds
+    val visibleRows: List<Robot> get() = if (onlyLowBattery) rows.filter { it.isLowBattery } else rows
 }
 
 private fun PanelState.withRows(newRows: List<Robot>) = copy(
@@ -38,6 +42,23 @@ class PanelModel(private val repo: FleetRepository) : ViewModel() {
 
     fun inspect(robot: Robot) = current.update { it.copy(selectedId = robot.id) }
 
+    fun setOnlyLowBattery(enabled: Boolean) = current.update { it.copy(onlyLowBattery = enabled) }
+
+    /** Se guarda en SQLite y se vuelve a leer: la base es la fuente de verdad, también sin red. */
+    fun markInspected(id: String) {
+        viewModelScope.launch {
+            try {
+                repo.markInspected(id)
+                val ids = repo.inspectedIds()
+                current.update { it.copy(inspectedIds = ids) }
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (error: Exception) {
+                current.update { it.copy(notice = Notice("No se pudo guardar la inspección. Podés reintentar.", isError = true)) }
+            }
+        }
+    }
+
     fun load(remote: Boolean) {
         if (current.value.busy) return
         current.update { it.copy(busy = true) }
@@ -46,7 +67,8 @@ class PanelModel(private val repo: FleetRepository) : ViewModel() {
                 if (remote) applyRefresh(repo.refresh())
                 else {
                     val rows = repo.local()
-                    current.update { it.withRows(rows).copy(notice = Notice("Copia local")) }
+                    val inspected = repo.inspectedIds()
+                    current.update { it.withRows(rows).copy(inspectedIds = inspected, notice = Notice("Copia local")) }
                 }
             } catch (cancel: CancellationException) {
                 throw cancel

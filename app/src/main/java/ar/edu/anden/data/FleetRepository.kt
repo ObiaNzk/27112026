@@ -27,6 +27,10 @@ class FleetRepository(private val api: FleetApi, private val store: FleetStore) 
 
     suspend fun local(): List<Robot> = withContext(Dispatchers.IO) { store.read() }
 
+    suspend fun inspectedIds(): Set<String> = withContext(Dispatchers.IO) { store.inspectedIds() }
+
+    suspend fun markInspected(id: String) = withContext(Dispatchers.IO) { store.markInspected(id) }
+
     suspend fun refresh(): RefreshResult = withContext(Dispatchers.IO) {
         val response = try {
             api.read()

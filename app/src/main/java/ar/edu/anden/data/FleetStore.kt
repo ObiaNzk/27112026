@@ -6,12 +6,31 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import ar.edu.anden.domain.Robot
 
-class FleetStore(context: Context) : SQLiteOpenHelper(context, "anden.db", null, 1) {
+class FleetStore(context: Context) : SQLiteOpenHelper(context, "anden.db", null, 2) {
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE fleet(id TEXT PRIMARY KEY, sector TEXT NOT NULL, battery INTEGER NOT NULL)")
         db.execSQL("INSERT INTO fleet VALUES ('DEMO-01','Taller (muestra)',68)")
+        createInspections(db)
     }
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+
+    // Versión 2: las inspecciones van en su propia tabla para que replace() (que vacía fleet) no las borre.
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) createInspections(db)
+    }
+
+    private fun createInspections(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS inspections(id TEXT PRIMARY KEY)")
+    }
+
+    /** Idempotente: el id es la clave primaria y un segundo insert se ignora. */
+    fun markInspected(id: String) {
+        val values = ContentValues().apply { put("id", id) }
+        writableDatabase.insertWithOnConflict("inspections", null, values, SQLiteDatabase.CONFLICT_IGNORE)
+    }
+
+    fun inspectedIds(): Set<String> = readableDatabase.rawQuery("SELECT id FROM inspections", null).use { cursor ->
+        buildSet { while (cursor.moveToNext()) add(cursor.getString(0)) }
+    }
 
     fun read(): List<Robot> = readableDatabase.rawQuery(
         "SELECT id,sector,battery FROM fleet ORDER BY id", null
