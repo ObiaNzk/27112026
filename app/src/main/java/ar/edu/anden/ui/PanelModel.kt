@@ -18,9 +18,16 @@ data class Notice(val text: String = "", val isError: Boolean = false)
 
 data class PanelState(
     val rows: List<Robot> = emptyList(),
-    val detail: Robot? = null,
+    val selectedId: String? = null,
     val busy: Boolean = false,
     val notice: Notice = Notice()
+) {
+    val detail: Robot? get() = rows.firstOrNull { it.id == selectedId }
+}
+
+private fun PanelState.withRows(newRows: List<Robot>) = copy(
+    rows = newRows,
+    selectedId = selectedId?.takeIf { id -> newRows.any { it.id == id } }
 )
 
 class PanelModel(private val repo: FleetRepository) : ViewModel() {
@@ -29,7 +36,7 @@ class PanelModel(private val repo: FleetRepository) : ViewModel() {
 
     init { load(false) }
 
-    fun inspect(robot: Robot) = current.update { it.copy(detail = robot) }
+    fun inspect(robot: Robot) = current.update { it.copy(selectedId = robot.id) }
 
     fun load(remote: Boolean) {
         if (current.value.busy) return
@@ -39,7 +46,7 @@ class PanelModel(private val repo: FleetRepository) : ViewModel() {
                 if (remote) applyRefresh(repo.refresh())
                 else {
                     val rows = repo.local()
-                    current.update { it.copy(rows = rows, notice = Notice("Copia local")) }
+                    current.update { it.withRows(rows).copy(notice = Notice("Copia local")) }
                 }
             } catch (cancel: CancellationException) {
                 throw cancel
@@ -53,7 +60,7 @@ class PanelModel(private val repo: FleetRepository) : ViewModel() {
 
     private fun applyRefresh(result: RefreshResult) = current.update { state ->
         when (result) {
-            is RefreshResult.Accepted -> state.copy(rows = result.rows, notice = Notice("Actualización recibida"))
+            is RefreshResult.Accepted -> state.withRows(result.rows).copy(notice = Notice("Actualización recibida"))
             is RefreshResult.Rejected -> state.copy(
                 notice = Notice("Ronda rechazada: ${result.reason} Se conserva la última copia válida.", isError = true)
             )
