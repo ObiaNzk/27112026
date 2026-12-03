@@ -20,10 +20,10 @@ fun Board(
     markInspected: (String) -> Unit,
 ) {
     MaterialTheme {
-        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp),
+      Column(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
-                Button(onClick = refresh, enabled = !state.busy) { Text("Actualizar flota") }
                 if (state.busy) Text("Leyendo…")
                 else Text(
                     state.notice.text,
@@ -63,5 +63,12 @@ fun Board(
                 }
             }
         }
+        // Ley de Fitts: la acción principal va abajo (zona del pulgar), a todo el ancho y alta.
+        Button(
+            onClick = refresh,
+            enabled = !state.busy,
+            modifier = Modifier.fillMaxWidth().padding(16.dp).height(56.dp)
+        ) { Text("Actualizar flota", style = MaterialTheme.typography.titleMedium) }
+      }
     }
 }
