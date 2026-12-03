@@ -1,5 +1,6 @@
-package ar.edu.anden
+package ar.edu.anden.ui
 
+import ar.edu.anden.R
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -15,7 +16,7 @@ import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 class PanelActivity : ComponentActivity(), SensorEventListener {
-    private val model: PanelModel by viewModels()
+    private val model: PanelModel by viewModels { PanelModel.Factory }
     private val sensors by lazy { getSystemService(SENSOR_SERVICE) as SensorManager }
     private lateinit var tilt: TextView
 

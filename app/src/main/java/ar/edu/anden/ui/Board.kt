@@ -1,4 +1,4 @@
-package ar.edu.anden
+package ar.edu.anden.ui
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -7,6 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import ar.edu.anden.domain.Robot
 
 @Composable
 fun Board(state: PanelState, refresh: () -> Unit, inspect: (Robot) -> Unit) {
@@ -15,7 +16,11 @@ fun Board(state: PanelState, refresh: () -> Unit, inspect: (Robot) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 Button(onClick = refresh, enabled = !state.busy) { Text("Actualizar flota") }
-                Text(if (state.busy) "Leyendo…" else state.status)
+                if (state.busy) Text("Leyendo…")
+                else Text(
+                    state.notice.text,
+                    color = if (state.notice.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+                )
             }
             state.detail?.let { robot ->
                 item {
