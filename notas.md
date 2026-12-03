@@ -1,10 +1,6 @@
 # NOTA MANU
 - No se porque no se estan mostrando las fotos en el .MD, las deje en /capturas
 
-# Notas de trabajo · Andén
-
-Registro de lo que se fue haciendo. La nota de entrega (hasta 8 líneas) está al final.
-
 ## 1. Refactor de responsabilidades + validación de la ronda (pedido 4)
 
 **Síntoma:**
@@ -171,3 +167,6 @@ Marcar G1-02 como revisada:
 Tras actualizar a la ronda `b` y reabrir sin red: sigue revisada:
 
 ![Reinicio sin red, sigue revisada](capturas/4-2_reinicio_sin_red_sigue_revisada.png)
+
+## Extra. fitts, acerque el boton al pulgar
+:)
